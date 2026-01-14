@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Coding Sandbox - GPT-5.2</title>
+<style>
+body {
+font-family: Arial, sans-serif;
+margin: 0;
+padding: 0;
+display: flex;
+flex-direction: column;
+height: 100vh;
+}
+header {
+background: #1e1e1e;
+color: #fff;
+padding: 1rem;
+text-align: center;
+}
+main {
+display: flex;
+flex: 1;
+overflow: hidden;
+}
+#editor {
+width: 50%;
+padding: 1rem;
+background: #282c34;
+color: #fff;
+font-family: monospace;
+font-size: 16px;
+border-right: 2px solid #444;
+display: flex;
+flex-direction: column;
+}
+textarea {
+flex: 1;
+width: 100%;
+background: inherit;
+color: inherit;
+border: none;
+resize: none;
+outline: none;
+font-family: inherit;
+font-size: inherit;
+padding: 0.5rem;
+}
+button {
+margin-top: 0.5rem;
+padding: 0.5rem 1rem;
+font-size: 16px;
+cursor: pointer;
+}
+#runButton { background: #2196f3; color: #fff; border: none; }
+#aiButton { background: #4caf50; color: #fff; border: none; }
+#preview { width: 50%; padding: 0; }
+iframe { width: 100%; height: 100%; border: none; }
+</style>
+</head>
+<body>
+
+<header>
+<h1>AI Coding Sandbox - GPT-5.2</h1>
+<p>Type your HTML/CSS/JS or ask AI to generate code!</p>
+</header>
+
+<main>
+<div id="editor">
+<textarea id="code" placeholder="Type your HTML/CSS/JS here...">
+<!DOCTYPE html>
+<html>
+<body>
+<h2>Hello from Sandbox!</h2>
+<p>Edit this code and click Run to see changes.</p>
+</body>
+</html>
+</textarea>
+<button id="runButton">Run Code</button>
+<button id="aiButton">Generate Code with AI</button>
+</div>
+<div id="preview">
+<iframe id="output"></iframe>
+</div>
+</main>
+
+<script>
+const runButton = document.getElementById('runButton');
+const aiButton = document.getElementById('aiButton');
+const codeArea = document.getElementById('code');
+const outputFrame = document.getElementById('output');
+
+// Run code in iframe
+runButton.addEventListener('click', () => {
+outputFrame.srcdoc = codeArea.value;
+});
+
+// AI Code Generation
+aiButton.addEventListener('click', async () => {
+const userPrompt = prompt("Describe the code you want GPT-5.2 to generate:");
+if (!userPrompt) return;
+
+aiButton.disabled = true;
+aiButton.textContent = "Generating...";
+
+try {
+// Call the "puter" API
+const response = await fetch("https://api.puter.ai/generate", {
+method: "POST",
+headers: {
+"Content-Type": "application/json"
+},
+body: JSON.stringify({
+model: "gpt-5.2",
+prompt: userPrompt,
+max_tokens: 500
+})
+});
+
+const data = await response.json();
+if (data && data.code) {
+codeArea.value = data.code;
+outputFrame.srcdoc = data.code;
+} else {
+alert("AI did not return any code.");
+}
+} catch (err) {
+console.error(err);
+alert("Error connecting to the AI API.");
+} finally {
+aiButton.disabled = false;
+aiButton.textContent = "Generate Code with AI";
+}
+});
+</script>
+
+</body>
+</html>
